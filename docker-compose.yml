@@ -5,13 +5,34 @@ services:
     container_name: ai-terminal
     stdin_open: true
     tty: true
+    init: true
+    # Chrome can crash with Docker's 64 MB default
+    shm_size: "2gb"
     environment:
       TERM: xterm-256color
       COLORTERM: truecolor
+      # Keeps .claude.json (setup, MCP approvals) on the mounted folder
+      CLAUDE_CONFIG_DIR: /home/ubuntu/.claude
+      SCREEN_SIZE: ${SCREEN_SIZE:-1440x900}
+    ports:
+      # noVNC, reachable from this PC only
+      - "127.0.0.1:6080:6080"
     volumes:
-      - ./workspace:/workspace
-      - ./.claude:/home/ubuntu/.claude
-      - ./.codex:/home/ubuntu/.codex
-      - ./.gemini:/home/ubuntu/.gemini
-      - ./.copilot:/home/ubuntu/.copilot
+      - type: bind
+        source: ./workspace
+        target: /workspace
+        bind:
+          create_host_path: true
+      - type: bind
+        source: ./.claude
+        target: /home/ubuntu/.claude
+        bind:
+          create_host_path: true
+      # Keeps browser logins and history across rebuilds
+      - type: volume
+        source: chrome-profile
+        target: /home/ubuntu/.chrome-profile
     working_dir: /workspace
+
+volumes:
+  chrome-profile:

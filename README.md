@@ -93,23 +93,31 @@ git clone https://github.com/kameshkotwani/ai-terminal.git
 cd ai-terminal
 ```
 
-Create required persistent directories:
+Create the persistent directories. In PowerShell on Windows:
+
+```powershell
+New-Item -ItemType Directory -Force -Path workspace, .claude, .codex, .gemini, .copilot
+```
+
+On macOS/Linux, use:
 
 ```bash
 mkdir -p workspace .claude .codex .gemini .copilot
 ```
-OR 
 
-```
+Or run the setup script from macOS/Linux:
+
+```bash
 ./setup.sh
 ```
-This will create the directories automatically.
 
-Build and start:
+With Docker Desktop running in Linux-container mode, build and start from the repository directory:
 
 ```bash
 docker compose up --build
 ```
+
+Compose creates the mounted `workspace` and `.claude` directories if they do not exist. Files in `workspace` remain accessible on the Windows host.
 
 ---
 
